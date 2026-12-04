@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# real chat exports never get committed
+samples/*
+!samples/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# node
+node_modules/
+.next/
+
+# os/editor
+.DS_Store
+Thumbs.db
+.vscode/
