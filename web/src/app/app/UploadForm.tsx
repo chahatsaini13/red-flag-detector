@@ -1,0 +1,157 @@
+﻿"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+const MAX_BYTES = 2 * 1024 * 1024;
+
+// Android: 12/04/26, 5:18 pm - Name: msg   |   iOS: [04/12/26, 5:18:02 PM] Name: msg
+const ANDROID_RE =
+  /^\d{1,2}\/\d{1,2}\/\d{2,4},\s\d{1,2}:\d{2}(?:[\s\u202f]?[ap]\.?\s?m\.?)?\s-\s([^:]+?):\s/i;
+const IOS_RE =
+  /^\u200e?\[\d{1,2}\/\d{1,2}\/\d{2,4},\s\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202f]?[ap]\.?\s?m\.?)?\]\s([^:]+?):\s/i;
+
+function findSenders(text: string): string[] {
+  const counts = new Map<string, number>();
+  for (const line of text.split(/\r?\n/)) {
+    const m = ANDROID_RE.exec(line) ?? IOS_RE.exec(line);
+    if (m) {
+      const name = m[1].replace(/\u200e/g, "").trim();
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
+}
+
+export default function UploadForm() {
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const [senders, setSenders] = useState<string[]>([]);
+  const [youName, setYouName] = useState("");
+  const [label, setLabel] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+    setError("");
+    setText("");
+    setSenders([]);
+    setYouName("");
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith(".txt")) {
+      setError("Please upload the .txt file from WhatsApp's 'Export chat'.");
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      setError("File is over 2 MB. Export a shorter chat (without media).");
+      return;
+    }
+
+    const content = await file.text();
+    const names = findSenders(content);
+    if (names.length === 0) {
+      setError("This doesn't look like a WhatsApp chat export.");
+      return;
+    }
+    if (names.length > 2) {
+      setError("Group chats aren't supported yet. Upload a one-to-one chat.");
+      return;
+    }
+    if (names.length < 2) {
+      setError("Only one person found in this chat. Need messages from both sides.");
+      return;
+    }
+    setText(content);
+    setSenders(names);
+  }
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (!text || !youName || !label.trim()) {
+      setError("Pick the file, which name is you, and a label.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, you_name: youName, contact_label: label.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? data.detail ?? `Analysis failed (${res.status}).`);
+        setBusy(false);
+        return;
+      }
+      router.push(`/app/report/${data.analysis_id}`);
+    } catch {
+      setError("Network error. Check your connection and try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <h2 className="text-xl font-semibold">Analyze a chat</h2>
+
+      <label className="flex flex-col gap-1">
+        <span className="text-sm font-medium">WhatsApp export (.txt, max 2 MB)</span>
+        <input type="file" accept=".txt,text/plain" onChange={onFile} disabled={busy} />
+      </label>
+
+      {senders.length === 2 && (
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-medium">Which name is you?</span>
+          <select
+            className="rounded border p-2"
+            value={youName}
+            onChange={(e) => setYouName(e.target.value)}
+            disabled={busy}
+          >
+            <option value="">Select...</option>
+            {senders.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      <label className="flex flex-col gap-1">
+        <span className="text-sm font-medium">Label for this chat (e.g. &quot;College friend&quot;)</span>
+        <input
+          className="rounded border p-2"
+          value={label}
+          maxLength={60}
+          onChange={(e) => setLabel(e.target.value)}
+          disabled={busy}
+        />
+      </label>
+
+      <p className="text-sm text-gray-600">
+        Privacy: phone numbers, emails, links and both names are scrubbed before any AI
+        call. You can delete all your data anytime.
+      </p>
+
+      <button
+        type="submit"
+        disabled={busy || !text}
+        className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+      >
+        {busy ? "Analyzing... this can take a few minutes" : "Analyze"}
+      </button>
+
+      {busy && (
+        <p className="text-sm text-gray-600">
+          If the server was asleep, the first request takes longer. Keep this tab open.
+        </p>
+      )}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+    </form>
+  );
+}
