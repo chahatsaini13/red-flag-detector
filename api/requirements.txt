@@ -3,6 +3,5 @@ uvicorn[standard]==0.32.*
 python-dotenv==1.0.*
 httpx
 numpy
-sentence-transformers
 psycopg[binary]
 pgvector
