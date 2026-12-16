@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -133,10 +133,15 @@ export default function UploadForm() {
         />
       </label>
 
-      <p className="text-sm text-gray-600">
-        Privacy: phone numbers, emails, links and both names are scrubbed before any AI
-        call. You can delete all your data anytime.
-      </p>
+      <div className="rounded border border-amber-500 p-3 text-sm">
+        <p className="font-semibold">Before you upload</p>
+        <ul className="list-disc pl-5">
+          <li>We try to mask phone numbers, emails, links and both names. Masking can miss things, such as nicknames, other people or places.</li>
+          <li>The masked chat text is sent to Groq, and to Google Gemini as a backup. On its free tier, Google may use it to improve its products.</li>
+          <li>The masked chat and your report are stored in our database until you delete them. Deleting does not recall text already sent to these AI services.</li>
+          <li>Do not upload a chat that you are not comfortable sharing this way.</li>
+        </ul>
+      </div>
 
       <button
         type="submit"
