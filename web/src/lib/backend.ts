@@ -4,6 +4,10 @@ import { auth } from "@/auth";
 const API_URL = process.env.API_URL;
 const INTERNAL_API_KEY = process.env.INTERNAL_API_KEY;
 
+const WAKE_LIMIT_MS = 90_000;
+const AWAKE_FOR_MS = 10 * 60_000; // Render free sleeps after about 15 idle minutes
+let lastAwake = 0;
+
 export function json(data: unknown, status = 200): Response {
   return Response.json(data, { status });
 }
@@ -14,6 +18,29 @@ export async function getUserId(): Promise<string | null> {
   return session?.user?.id ?? null;
 }
 
+/** Waits for a sleeping backend. Only /health is retried, so real requests are never sent twice. */
+async function wakeBackend(url: string, key: string): Promise<void> {
+  if (Date.now() - lastAwake < AWAKE_FOR_MS) return;
+  const deadline = Date.now() + WAKE_LIMIT_MS;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(`${url}/health`, {
+        headers: { "X-Internal-Key": key },
+        cache: "no-store",
+        signal: AbortSignal.timeout(Math.max(1_000, deadline - Date.now())),
+      });
+      if (res.ok) {
+        lastAwake = Date.now();
+        return;
+      }
+      if (res.status < 500) return; // awake but refusing: let the real call report it
+    } catch {
+      // not reachable yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+  }
+}
+
 export async function callBackend(
   path: string,
   userId: string,
@@ -22,6 +49,8 @@ export async function callBackend(
   if (!API_URL || !INTERNAL_API_KEY) {
     return json({ error: "server misconfigured" }, 500);
   }
+
+  await wakeBackend(API_URL, INTERNAL_API_KEY);
 
   let res: Response;
   try {
@@ -48,6 +77,7 @@ export async function callBackend(
     );
   }
 
+  lastAwake = Date.now();
   const text = await res.text();
   return new Response(text, {
     status: res.status,
