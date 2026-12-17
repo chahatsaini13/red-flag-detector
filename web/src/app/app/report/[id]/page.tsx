@@ -11,7 +11,7 @@ export default function ReportPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
+    <main className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
       <Link href="/app" className="text-sm underline">
         &larr; Back
       </Link>
@@ -52,3 +52,4 @@ async function ReportLoader({ params }: { params: Promise<{ id: string }> }) {
     </>
   );
 }
+

@@ -5,7 +5,7 @@ import demo from "./demo-report.json";
 // Pre-computed report from the fake sample chat. Zero API or LLM calls.
 export default function DemoPage() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
+    <main className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
       <div className="flex items-center justify-between">
         <Link href="/" className="text-sm underline">
           &larr; Home
@@ -36,3 +36,4 @@ export default function DemoPage() {
     </main>
   );
 }
+
