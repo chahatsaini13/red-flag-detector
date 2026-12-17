@@ -44,3 +44,15 @@ h1, h2, h3, h4 {
     @apply w-full rounded-2xl border-2 border-blush-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-blush-500;
   }
 }
+
+body {
+  background: none;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  background: linear-gradient(rgb(255 245 248 / 0.3), rgb(255 245 248 / 0.3)), url("/beach.jpg") center / cover;
+}
