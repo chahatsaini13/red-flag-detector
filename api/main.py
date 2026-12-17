@@ -48,3 +48,5 @@ async def require_internal_key(request: Request, call_next):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+from routes_chat import router as chat_router
+app.include_router(chat_router)
