@@ -56,3 +56,24 @@ body::before {
   z-index: -20;
   background: linear-gradient(rgb(255 245 248 / 0.3), rgb(255 245 248 / 0.3)), url("/beach.jpg") center / cover;
 }
+
+body {
+  background: none;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  background: linear-gradient(rgb(255 245 248 / 0.3), rgb(255 245 248 / 0.3)), url("/beach.jpg") center / cover;
+}
+
+.quiet-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -15;
+  background: rgb(255 245 248 / 0.45);
+}
+
