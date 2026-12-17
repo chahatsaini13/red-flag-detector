@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     return json({ error: "invalid JSON" }, 400);
   }
 
-  const { analysis_id, question } = body;
+  const { analysis_id, question, start, end } = body;
 
   if (
     (typeof analysis_id !== "string" && typeof analysis_id !== "number") ||
@@ -26,6 +26,18 @@ export async function POST(req: Request) {
     return json({ error: "question is required (max 500 chars)" }, 400);
   }
 
+  if (start !== undefined || end !== undefined) {
+    const stamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+    if (typeof start !== "string" || typeof end !== "string" || !stamp.test(start) || !stamp.test(end)) {
+      return json({ error: "invalid time range" }, 400);
+    }
+    return callBackend("/ask-range", userId, {
+      method: "POST",
+      body: { analysis_id, question: question.trim(), start, end },
+      timeoutMs: 55_000,
+    });
+  }
+
   // Only whitelisted fields go to the backend; user_id comes from the session.
   return callBackend("/ask", userId, {
     method: "POST",
@@ -33,3 +45,4 @@ export async function POST(req: Request) {
     timeoutMs: 55_000,
   });
 }
+

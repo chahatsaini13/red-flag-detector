@@ -212,7 +212,7 @@ const SEVERITY: Record<string, string> = {
 function FindingGrid({ rows }: { rows: [string, Finding[]][] }) {
   if (rows.length === 0) return <p className="text-sm">None found.</p>;
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 @2xl:grid-cols-2">
       {rows.flatMap(([pattern, list]) =>
         list.map((f, i) => (
           <article key={`${pattern}-${i}`} className="rounded-3xl border-2 border-blush-100 bg-white p-4">
@@ -251,7 +251,7 @@ export default function ReportView({ report, label }: { report: Report; label: s
   const plain = (n: number | null) => String(n ?? "-");
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="@container flex flex-col gap-5">
       <header className="relative overflow-hidden rounded-[2rem] border-4 border-white bg-gradient-to-b from-blush-200 to-blush-50 px-6 pb-16 pt-6 shadow-lg shadow-blush-200">
         <Butterfly className="absolute right-8 top-4 w-16 rotate-12" />
         <Flower className="absolute right-32 top-10 w-10" />
@@ -279,14 +279,14 @@ export default function ReportView({ report, label }: { report: Report; label: s
         <p className="card !p-4 text-sm font-bold">Some parts of the chat could not be analyzed, so findings may be incomplete.</p>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 @2xl:grid-cols-4">
         <StatCard label="Messages" value={stats.total_messages ?? you.messages + them.messages} icon={<Shell className="h-10 w-10" />} />
         <StatCard label="Conversations" value={stats.conversations ?? "-"} icon={<Butterfly className="h-10 w-10" />} />
         <StatCard label="Red flags" value={redAll.length} icon={<Flower className="h-10 w-10" />} />
         <StatCard label="Healthy signals" value={healthyAll.length} icon={<Flower className="h-10 w-10 hue-rotate-[190deg]" />} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 @4xl:grid-cols-3">
         <Panel title="Who does what">
           <div className="flex flex-wrap justify-around gap-4">
             <Donut title="Messages sent" you={you.messages} them={them.messages} />
@@ -315,12 +315,12 @@ export default function ReportView({ report, label }: { report: Report; label: s
             );
           })}
         </Panel>
-        <Panel title="Messages per week" className="lg:col-span-3">
+        <Panel title="Messages per week" className="@4xl:col-span-3">
           <Weekly data={stats.messages_per_week ?? {}} />
         </Panel>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 @2xl:grid-cols-2">
         <Panel title="Red flags by pattern">
           <Legend />
           <Breakdown rows={red} />
@@ -345,3 +345,4 @@ export default function ReportView({ report, label }: { report: Report; label: s
     </div>
   );
 }
+
