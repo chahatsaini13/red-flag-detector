@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -95,19 +95,19 @@ export default function UploadForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">Analyze a chat</h2>
+    <form onSubmit={onSubmit} className="card flex flex-col gap-4">
+      <h2 className="text-2xl font-semibold text-blush-600">Analyze a chat</h2>
 
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">WhatsApp export (.txt, max 2 MB)</span>
-        <input type="file" accept=".txt,text/plain" onChange={onFile} disabled={busy} />
+        <input type="file" accept=".txt,text/plain" onChange={onFile} disabled={busy} className="input file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-blush-200 file:px-4 file:py-1.5 file:font-bold file:text-blush-600" />
       </label>
 
       {senders.length === 2 && (
         <label className="flex flex-col gap-1">
           <span className="text-sm font-medium">Which name is you?</span>
           <select
-            className="rounded border p-2"
+            className="input"
             value={youName}
             onChange={(e) => setYouName(e.target.value)}
             disabled={busy}
@@ -125,7 +125,7 @@ export default function UploadForm() {
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">Label for this chat (e.g. &quot;College friend&quot;)</span>
         <input
-          className="rounded border p-2"
+          className="input"
           value={label}
           maxLength={60}
           onChange={(e) => setLabel(e.target.value)}
@@ -133,7 +133,7 @@ export default function UploadForm() {
         />
       </label>
 
-      <div className="rounded border border-amber-500 p-3 text-sm">
+      <div className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-sm">
         <p className="font-semibold">Before you upload</p>
         <ul className="list-disc pl-5">
           <li>We try to mask phone numbers, emails, links and both names. Masking can miss things, such as nicknames, other people or places.</li>
@@ -146,7 +146,7 @@ export default function UploadForm() {
       <button
         type="submit"
         disabled={busy || !text}
-        className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="btn"
       >
         {busy ? "Analyzing... this can take a few minutes" : "Analyze"}
       </button>
@@ -160,3 +160,4 @@ export default function UploadForm() {
     </form>
   );
 }
+

@@ -36,7 +36,7 @@ export default function DeleteAllButton() {
       <button
         onClick={onClick}
         disabled={busy}
-        className="self-start rounded border border-red-600 px-4 py-2 text-sm text-red-600 disabled:opacity-50"
+        className="self-start cursor-pointer rounded-full border-2 border-red-300 bg-white px-5 py-2 text-sm font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
       >
         {busy ? "Deleting..." : "Delete all my data"}
       </button>
@@ -44,3 +44,4 @@ export default function DeleteAllButton() {
     </div>
   );
 }
+
