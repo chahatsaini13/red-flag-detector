@@ -21,7 +21,7 @@
 }
 
 body {
-  background: linear-gradient(180deg, #ffe4ee 0%, #fff5f8 45%, #fdf0e4 100%) fixed;
+  background: #fff5f8;
   color: var(--color-blush-900);
   font-family: var(--font-body), sans-serif;
 }
@@ -45,30 +45,7 @@ h1, h2, h3, h4 {
   }
 }
 
-body {
-  background: none;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -20;
-  background: linear-gradient(rgb(255 245 248 / 0.3), rgb(255 245 248 / 0.3)), url("/beach.jpg") center / cover;
-}
-
-body {
-  background: none;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -20;
-  background: linear-gradient(rgb(255 245 248 / 0.3), rgb(255 245 248 / 0.3)), url("/beach.jpg") center / cover;
-}
-
+/* Report and app pages: a soft wash over the live background so text stays easy to read. */
 .quiet-bg::before {
   content: "";
   position: fixed;
@@ -77,3 +54,42 @@ body::before {
   background: rgb(255 245 248 / 0.45);
 }
 
+/* Live background: video on wide screens, the original photo on phones */
+.live-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  overflow: hidden;
+  background: #f4d9d2 url("/beach-poster.jpg") center / cover no-repeat;
+}
+
+.live-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 767px) {
+  .live-bg {
+    background-image: url("/beach-portrait.jpg");
+  }
+  .live-video {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-video {
+    display: none;
+  }
+}
+
+/* Light pink haze over the video so it sits gently behind the content */
+.live-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(255 245 248 / 0.22);
+}

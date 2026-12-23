@@ -1,4 +1,4 @@
-﻿
+﻿import LiveBackground from "@/components/LiveBackground";
 import Warmup from "@/components/Warmup";
 import type { Metadata } from "next";
 import { Fredoka, Nunito } from "next/font/google";
@@ -17,11 +17,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${heading.variable} ${body.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Warmup />
-        
+        <LiveBackground />
         {children}
       </body>
     </html>
   );
 }
-
-
