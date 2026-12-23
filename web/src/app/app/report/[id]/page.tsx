@@ -47,18 +47,19 @@ async function ReportLoader({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <aside className="min-w-0 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+      <aside className="order-2 min-w-0 xl:order-1 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
         {messages ? (
           <ChatPanel analysisId={id} messages={messages} />
         ) : (
           <p className="card">Could not load the chat ({chatRes.status}).</p>
         )}
       </aside>
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="order-1 flex min-w-0 flex-col gap-5 xl:order-2">
         <ReportView report={data.report_json} label={data.contact_label} />
         
       </div>
     </div>
   );
 }
+
 
