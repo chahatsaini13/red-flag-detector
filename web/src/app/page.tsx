@@ -1,4 +1,4 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
@@ -55,7 +55,8 @@ export default function Home() {
           </div>
         ))}
       </div>
-    </main>
+    <p className="py-4 text-center text-sm"><a className="underline" href="/privacy">Privacy Policy</a></p>
+</main>
   );
 }
 
